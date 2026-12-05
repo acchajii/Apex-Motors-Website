@@ -4,11 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>APEX MOTORS | Full-Stack Car Dealership Management System</title>
-    
+
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
-    
+
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
@@ -34,9 +34,51 @@
             }
         }
     </script>
+
+    <style>
+        /* Fallback helpers in case custom rules in style.css are minimal */
+        body {
+            background-color: #171717;
+            color: #f3f4f6;
+            font-family: 'Inter', sans-serif;
+        }
+        .glass-panel {
+            background: rgba(23, 23, 23, 0.85);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+        }
+        .glass-forest {
+            background: linear-gradient(145deg, rgba(14, 27, 12, 0.9), rgba(23, 23, 23, 0.92));
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .hero-bg {
+            background: radial-gradient(circle at 68% 35%, rgba(163, 28, 27, 0.22), transparent 55%),
+                        radial-gradient(circle at 20% 70%, rgba(14, 27, 12, 0.85), #171717 75%);
+        }
+        .crimson-beam {
+            background: linear-gradient(180deg, rgba(217, 35, 34, 0.35) 0%, rgba(163, 28, 27, 0.08) 65%, transparent 100%);
+            filter: blur(12px);
+        }
+        .floor-reflection {
+            background: linear-gradient(180deg, rgba(163, 28, 27, 0.14), rgba(23, 23, 23, 0.95));
+        }
+        .tech-grid {
+            background-size: 48px 48px;
+            background-image: linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+    </style>
 </head>
 <body class="antialiased selection:bg-crimson selection:text-white">
 
+    <!-- Toast Notification -->
+    <div id="toastBanner" class="fixed bottom-6 right-6 z-[100] hidden items-center space-x-3 bg-charcoal border border-crimson/70 text-white px-4 py-3 rounded-xl shadow-2xl font-mono text-xs">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toastMessage">Action completed</span>
+    </div>
+
+    <!-- Header -->
     <header class="fixed top-0 left-0 right-0 z-50 transition-all duration-300 bg-forest/85 backdrop-blur-md border-b border-white/10">
         <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
             <nav class="hidden md:flex items-center space-x-8 text-[11px] font-mono tracking-[0.22em] uppercase text-gray-300">
@@ -52,14 +94,14 @@
             </a>
 
             <div class="flex items-center space-x-5 text-gray-300">
-                <button onclick="document.getElementById('searchInput').focus(); location.href='#collection'" title="Search SQL Inventory" class="hover:text-crimson transition">
+                <button onclick="focusSearch()" title="Search SQL Inventory" class="hover:text-crimson transition">
                     <i data-lucide="search" class="w-4 h-4"></i>
                 </button>
                 <button onclick="openAddCarModal()" title="Insert Vehicle into SQL DB" class="flex items-center space-x-1.5 bg-crimson/20 hover:bg-crimson text-white border border-crimson/50 px-3 py-1 rounded text-[11px] font-mono uppercase tracking-wider transition">
                     <i data-lucide="plus" class="w-3.5 h-3.5"></i>
                     <span class="hidden sm:inline">Add Unit</span>
                 </button>
-                <button onclick="toggleBookingsDrawer()" title="CRM Bookings Drawer" class="relative hover:text-crimson transition">
+                <button onclick="toggleBookingsDrawer(true)" title="CRM Bookings Drawer" class="relative hover:text-crimson transition">
                     <i data-lucide="bell" class="w-4 h-4"></i>
                     <span id="leadBadge" class="absolute -top-1.5 -right-1.5 w-4 h-4 bg-crimson text-white text-[9px] font-mono rounded-full flex items-center justify-center">0</span>
                 </button>
@@ -70,6 +112,7 @@
         </div>
     </header>
 
+    <!-- Hero Section -->
     <section id="home" class="relative min-h-screen pt-16 flex flex-col justify-between hero-bg tech-grid overflow-hidden">
         <div class="absolute inset-0 pointer-events-none overflow-hidden">
             <div class="crimson-beam absolute left-[34%] top-0 w-24 md:w-36 h-[85%] opacity-85"></div>
@@ -79,18 +122,19 @@
 
         <div class="relative z-10 max-w-7xl mx-auto w-full px-6 my-auto py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div class="lg:col-span-7 relative flex flex-col justify-center">
-                <div class="inline-flex items-center space-x-2 bg-charcoal/80 border border-white/10 px-3 py-1 rounded-full w-fit mb-4 animate-fade-up">
+                <div class="inline-flex items-center space-x-2 bg-charcoal/80 border border-white/10 px-3 py-1 rounded-full w-fit mb-4">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span id="heroVinTag" class="font-mono text-[10px] tracking-widest text-gray-300 uppercase">VIN-911RS01 • AVAILABLE</span>
                 </div>
 
-                <div class="relative group animate-car">
+                <div class="relative group">
                     <div class="absolute -inset-4 bg-gradient-to-r from-emerald-500/15 via-crimson/20 to-transparent blur-2xl rounded-full"></div>
-                    <img id="heroCarImage" 
-                         src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85" 
-                         alt="Featured Performance Vehicle" 
-                         class="relative z-10 w-full h-[320px] sm:h-[420px] object-cover rounded-xl shadow-[0_25px_70px_rgba(0,0,0,0.85)] border border-white/10 transition-all duration-700 group-hover:scale-[1.015]">
-                    
+                    <img id="heroCarImage"
+                         src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85"
+                         alt="Featured Performance Vehicle"
+                         onclick="openVehicleDetailsByHero()"
+                         class="relative z-10 w-full h-[320px] sm:h-[420px] object-cover rounded-xl shadow-[0_25px_70px_rgba(0,0,0,0.85)] border border-white/10 transition-all duration-700 group-hover:scale-[1.015] cursor-pointer">
+
                     <div class="relative z-20 -mt-7 mx-4 glass-panel px-5 py-3 rounded-lg flex flex-wrap items-center justify-between gap-4 border-l-4 border-crimson">
                         <div>
                             <p class="text-[10px] font-mono uppercase tracking-widest text-gray-400">Live SQL Showroom Unit</p>
@@ -115,12 +159,12 @@
             </div>
 
             <div class="lg:col-span-5 flex flex-col justify-center relative">
-                <div class="animate-fade-up delay-100 mb-3">
+                <div class="mb-3">
                     <p class="font-mono text-[11px] tracking-[0.28em] uppercase text-gray-400">SAME ROADS.</p>
                     <p class="font-mono text-[11px] tracking-[0.28em] uppercase text-gray-200">NEW PERSPECTIVES.</p>
                 </div>
 
-                <div class="relative animate-fade-up delay-200">
+                <div class="relative">
                     <h1 class="font-editorial font-black text-6xl sm:text-7xl xl:text-[84px] leading-[0.9] tracking-tight text-crimson drop-shadow-[0_6px_25px_rgba(163,28,27,0.45)] select-none">
                         BUILT
                     </h1>
@@ -137,11 +181,11 @@
                     </div>
                 </div>
 
-                <p class="mt-6 text-xs sm:text-sm text-gray-300 leading-relaxed max-w-sm border-l border-white/20 pl-4 animate-fade-up delay-300">
+                <p class="mt-6 text-xs sm:text-sm text-gray-300 leading-relaxed max-w-sm border-l border-white/20 pl-4">
                     A fresh take on classic energy — powered by a Python Flask & SQL backend for real-time dealership inventory and CRM operations.
                 </p>
 
-                <div class="mt-8 flex items-center justify-between gap-4 animate-fade-up delay-400">
+                <div class="mt-8 flex items-center justify-between gap-4">
                     <div class="flex flex-col sm:flex-row items-start sm:items-center gap-3">
                         <a href="#collection" class="group inline-flex items-center space-x-4 border border-white/30 hover:border-crimson bg-charcoal/60 hover:bg-crimson px-6 py-3 rounded-full text-[11px] font-mono tracking-[0.22em] uppercase text-white transition-all duration-300">
                             <span>Explore</span>
@@ -153,9 +197,9 @@
                     </div>
 
                     <div onclick="nextHeroCar()" title="Switch showcase vehicle" class="cursor-pointer group relative w-24 h-20 rounded-lg overflow-hidden border-2 border-crimson/70 shadow-lg shrink-0">
-                        <img id="heroThumbImage" 
-                             src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=400&q=80" 
-                             alt="Next Vehicle Preview" 
+                        <img id="heroThumbImage"
+                             src="https://images.unsplash.com/photo-1618843479313-40f8afb4b4d8?auto=format&fit=crop&w=400&q=80"
+                             alt="Next Vehicle Preview"
                              class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
                         <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent flex items-end justify-between p-1.5">
                             <span class="text-[9px] font-mono text-white uppercase">Next</span>
@@ -171,7 +215,7 @@
                 <div class="flex items-center space-x-6 text-gray-400">
                     <span class="flex items-center space-x-2">
                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                        <span>FLASK + SQL ENGINE CONNECTED</span>
+                        <span id="dbStatusLabel">FLASK + SQL ENGINE CONNECTED</span>
                     </span>
                     <span class="hidden md:inline">|</span>
                     <span class="hidden md:inline text-gray-300">RELATIONAL STORAGE ACTIVE</span>
@@ -186,6 +230,7 @@
         </div>
     </section>
 
+    <!-- Telemetry Dashboard -->
     <section id="dms-dashboard" class="py-16 bg-charcoal border-b border-white/10 relative">
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
@@ -198,7 +243,7 @@
                         <i data-lucide="plus-circle" class="w-4 h-4 text-crimsonGlow"></i>
                         <span>Add Vehicle to SQL</span>
                     </button>
-                    <button onclick="toggleBookingsDrawer()" class="bg-crimson hover:bg-crimsonGlow text-white px-4 py-2.5 rounded-lg text-xs font-mono uppercase tracking-wider flex items-center space-x-2 transition">
+                    <button onclick="toggleBookingsDrawer(true)" class="bg-crimson hover:bg-crimsonGlow text-white px-4 py-2.5 rounded-lg text-xs font-mono uppercase tracking-wider flex items-center space-x-2 transition">
                         <i data-lucide="calendar-check" class="w-4 h-4"></i>
                         <span>CRM Pipeline</span>
                     </button>
@@ -252,7 +297,7 @@
                     <div class="flex justify-between items-start">
                         <div>
                             <p class="font-mono text-xs text-gray-400 uppercase">API Latency</p>
-                            <h3 class="font-mono text-2xl sm:text-3xl font-bold text-white mt-2">12 ms</h3>
+                            <h3 id="kpiLatency" class="font-mono text-2xl sm:text-3xl font-bold text-white mt-2">12 ms</h3>
                         </div>
                         <div class="p-2.5 bg-crimson/20 rounded-lg text-crimsonGlow">
                             <i data-lucide="activity" class="w-5 h-5"></i>
@@ -264,6 +309,7 @@
         </div>
     </section>
 
+    <!-- Showroom Inventory -->
     <section id="collection" class="py-20 bg-gradient-to-b from-charcoal via-forest/40 to-charcoal tech-grid">
         <div class="max-w-7xl mx-auto px-6">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-12">
@@ -272,27 +318,4 @@
                     <h2 class="font-editorial text-3xl sm:text-4xl font-bold text-white mt-1">SHOWROOM INVENTORY</h2>
                 </div>
 
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
-                    <div class="relative">
-                        <i data-lucide="search" class="w-4 h-4 text-gray-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                        <input type="text" id="searchInput" onkeyup="fetchVehicles()" placeholder="Search model, brand, VIN..." 
-                               class="bg-charcoal border border-white/15 focus:border-crimson rounded-lg pl-10 pr-4 py-2 text-xs font-mono text-white w-full sm:w-64 outline-none transition">
-                    </div>
-
-                    <div class="flex bg-charcoal p-1 rounded-lg border border-white/10 font-mono text-xs">
-                        <button onclick="setFilter('ALL')" id="filter-ALL" class="filter-btn bg-crimson text-white px-3 py-1.5 rounded transition">ALL</button>
-                        <button onclick="setFilter('Available')" id="filter-Available" class="filter-btn text-gray-400 hover:text-white px-3 py-1.5 rounded transition">AVAILABLE</button>
-                        <button onclick="setFilter('Reserved')" id="filter-Reserved" class="filter-btn text-gray-400 hover:text-white px-3 py-1.5 rounded transition">RESERVED</button>
-                        <button onclick="setFilter('Sold')" id="filter-Sold" class="filter-btn text-gray-400 hover:text-white px-3 py-1.5 rounded transition">SOLD</button>
-                    </div>
-                </div>
-            </div>
-
-            <div id="inventoryGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"></div>
-        </div>
-    </section>
-
-    <section id="bookings" class="py-20 bg-forest border-t border-white/10">
-        <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-            <div class="lg:col-span-5">
-                <span class="font-mono text-xs tracking-[0.25em] text-crimson uppe
+                
